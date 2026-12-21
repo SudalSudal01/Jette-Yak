@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.app.dto.ScheduleAddDTO;
 import com.app.dto.ScheduleDTO;
 import com.app.service.ScheduleService;
+import com.app.service.PortfolioFixtures;
 
 @RestController
 @RequestMapping("/api/calendar")
@@ -177,6 +178,9 @@ public class CalendarController {
 		boolean taken = Boolean.TRUE.equals(takenVal);
 		String date = body.get("date") != null ? String.valueOf(body.get("date")) : null;
 		date = calendarDate(date);
+        if (PortfolioFixtures.enabled() && (!PortfolioFixtures.today().equals(date) || !(takenVal instanceof Boolean))) {
+            return ResponseEntity.badRequest().build();
+        }
 		boolean success = scheduleService.toggleTaken(scheduleId, taken, date);
 		return success ? ResponseEntity.ok().build() : ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
 	}
@@ -213,6 +217,9 @@ public class CalendarController {
 	public ResponseEntity<?> addSchedule(@RequestBody ScheduleAddDTO dto, javax.servlet.http.HttpServletRequest request) {
 		dto.setUserId(userAccess.familyUser(request, dto.getUserId()));
         dto.setScheduledDate(calendarDate(dto.getScheduledDate()));
+        if (PortfolioFixtures.enabled() && !PortfolioFixtures.configureSchedule(dto)) {
+            return ResponseEntity.badRequest().body(Map.of("message", "오늘의 체험용 예시약을 선택해 주세요."));
+        }
         String type = dto.getType();
         if (!"regular".equalsIgnoreCase(type) && !"supplement".equalsIgnoreCase(type) && !"prescription".equalsIgnoreCase(type))
             return ResponseEntity.badRequest().body(Map.of("message", "일정 종류를 확인해 주세요."));
@@ -238,7 +245,8 @@ public class CalendarController {
 			return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
 		} catch (Exception e) {
 			org.apache.logging.log4j.LogManager.getLogger(getClass()).error("일정 등록 처리 오류: {}", e.getMessage(), e);
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "서버 오류: " + e.getMessage()));
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message",
+                    PortfolioFixtures.enabled() ? "체험 일정을 저장하지 못했습니다." : "서버 오류: " + e.getMessage()));
 		}
 	}
 

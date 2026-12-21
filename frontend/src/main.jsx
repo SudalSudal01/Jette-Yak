@@ -2,13 +2,15 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import PortfolioDemo from './features/portfolio/PortfolioDemo.jsx'
 import { BrowserRouter } from 'react-router-dom'
 import { DialogProvider } from './contexts/DialogProvider'
 import PwaControls from './features/pwa/PwaControls.jsx'
 import { initializePwa } from './features/pwa/pwaController.js'
 
 // 설치 요청을 놓치지 않도록 렌더링 전에 연결; 서비스 워커는 빌드 환경에서만 등록
-initializePwa()
+const portfolioDemo = import.meta.env.VITE_PORTFOLIO_DEMO === 'true';
+if (!portfolioDemo) initializePwa()
 
 // 전역 401(인증 만료/미로그인) 감지 및 로그인 페이지 자동 안내 인터셉터
 const originalFetch = window.fetch;
@@ -37,8 +39,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <DialogProvider>
-        <App />
-        <PwaControls />
+        {portfolioDemo ? <PortfolioDemo /> : <><App /><PwaControls /></>}
       </DialogProvider>
     </BrowserRouter>
   </StrictMode>,

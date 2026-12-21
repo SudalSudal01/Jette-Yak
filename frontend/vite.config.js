@@ -10,8 +10,17 @@ const apiProxy = {
   },
 }
 
+const portfolioDemo = process.env.VITE_PORTFOLIO_DEMO === 'true';
+const demoHtml = {
+  name: 'portfolio-demo-html',
+  transformIndexHtml(html) {
+    return html.replace(/<link rel="stylesheet" href="https:\/\/cdnjs[^"]+" \/>\n?/, '')
+      .replace(/<link rel="manifest"[^>]+>\n?/, '');
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), pwaPlugin()],
+  plugins: [react(), ...(portfolioDemo ? [demoHtml] : [pwaPlugin()])],
   server: { proxy: apiProxy,
             allowedHosts: true,
             host: true},

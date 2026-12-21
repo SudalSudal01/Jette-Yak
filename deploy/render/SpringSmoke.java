@@ -51,12 +51,12 @@ public final class SpringSmoke {
         try {
             var a = session();
             var b = session();
-            String catalog = "";
+            boolean ready = false;
             for (int attempt = 0; attempt < 45; ++attempt) {
                 try {
-                    var response = call(a, SEARCH, null, null);
-                    if (response.statusCode() == 200) {
-                        catalog = response.body();
+                    var response = call(a, CABINET, null, null);
+                    if (response.statusCode() == 401) {
+                        ready = true;
                         break;
                     }
                 } catch (IOException ignored) {
@@ -64,14 +64,16 @@ public final class SpringSmoke {
                 }
                 Thread.sleep(1_000);
             }
-            step = "oracle_catalog";
-            need(catalog.contains(PRODUCT) && catalog.contains("DEMO002"));
+            need(ready);
             step = "unauthenticated";
             expect(call(b, CABINET, null, null), 401);
             step = "cross_origin_denied";
             expect(call(b, "/api/auth/demo", "", "https://example.invalid"), 403);
             step = "guest";
             expect(call(a, "/api/auth/demo", "", PUBLIC_ORIGIN), 200);
+            step = "oracle_catalog";
+            String catalog = expect(call(a, SEARCH, null, null), 200);
+            need(catalog.contains(PRODUCT) && catalog.contains("DEMO002"));
             step = "cabinet_write";
             expect(call(a, CABINET, "{\"type\":\"CABINET\",\"medicationId\":\"DEMO001\"}", PUBLIC_ORIGIN), 200);
             step = "cabinet_read";

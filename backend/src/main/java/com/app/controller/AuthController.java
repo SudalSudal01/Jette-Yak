@@ -90,7 +90,7 @@ public class AuthController {
         var session=request.getSession(false);
         if(session!=null) {
             // 다른 기기의 구독은 유지하고 현재 로그인 세션에 연결한 기기만 해제
-            pushSubscriptionService.removeForSession(request);
+            if (!com.app.service.PortfolioFixtures.enabled()) pushSubscriptionService.removeForSession(request);
             session.invalidate();
         }
         return ResponseEntity.ok().header("Cache-Control","no-store").body(Map.of("message","로그아웃되었습니다."));
