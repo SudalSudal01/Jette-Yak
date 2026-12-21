@@ -6,10 +6,12 @@ release="${JETTE_DEMO_RELEASE:-hold}"
 # Verify mode has the same closed public proxy as hold.
 if [[ "$release" == hold || "$release" == verify ]]; then
   if [[ -n "${JDBC_PASSWORD:-}" ]]; then
-    if ! timeout 25s java -cp /opt/jette/ojdbc.jar /opt/jette/OraclePreflight.java; then
-      echo 'Oracle preflight did not pass; keeping the demo closed.' >&2
-    elif [[ "$release" == verify ]]; then
+    if timeout 60s java -Xms16m -Xmx96m -XX:+UseSerialGC -XX:ActiveProcessorCount=1 \
+        -cp /opt/jette/ojdbc.jar:/opt/jette/smoke OraclePreflight; then
       preflight_ok=1
+    else
+      status=$?
+      echo "JETTE_ORACLE_PREFLIGHT_EXIT status=$status; keeping the demo closed." >&2
     fi
   fi
   cat >/tmp/jette-hold.Caddyfile <<'CADDY'
