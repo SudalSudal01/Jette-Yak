@@ -182,3 +182,12 @@
     border-right-color: var(--border);
   }
 }
+
+.portfolio-demo-banner {
+  padding: .55rem 1rem;
+  background: #e0f7ff;
+  color: #17324d;
+  font-size: .875rem;
+  line-height: 1.4;
+  text-align: center;
+}

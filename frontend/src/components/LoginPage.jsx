@@ -211,6 +211,37 @@ export default function LoginPage({ onLoginSuccess }) {
     }
   };
 
+  if (import.meta.env.VITE_PORTFOLIO_DEMO === "true") {
+    const start = async () => {
+      setError("");
+      setIsSubmitting(true);
+      try {
+        const response = await fetch("/api/auth/demo", { method: "POST" });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.message || "아직 서버가 준비 중이에요. 잠시 후 다시 시도해 주세요.");
+        onLoginSuccess?.({ ...data, isDemo: true, pushEnabled: false });
+      } catch (problem) {
+        setError(problem.message || "체험 서버에 접속할 수 없어요.");
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
+    return (
+      <div className="login-screen">
+        <main className="login-panel">
+          <p className="login-breadcrumb">포트폴리오 체험판</p>
+          <h1 className="login-headline">제때약</h1>
+          <p className="login-subtitle">가상 약으로 검색과 복약 기록을 체험해 보세요. 실제 약 정보나 복용 지침을 제공하지 않아요.</p>
+          <p className="login-subtitle">회원가입 없이 시작할 수 있어요. 실제 처방전이나 개인정보는 입력하지 마세요.</p>
+          {error && <p className="login-error" role="alert">{error}</p>}
+          <button type="button" className="login-submit" disabled={isSubmitting} onClick={start}>
+            {isSubmitting ? "체험 서버 여는 중…" : "체험 시작"}
+          </button>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="login-screen">
       <main className="login-panel">

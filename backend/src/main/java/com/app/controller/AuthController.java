@@ -36,6 +36,9 @@ public class AuthController {
     @Autowired
     private PushSubscriptionService pushSubscriptionService;
 
+    @Autowired
+    private com.app.service.PortfolioGuestService portfolioGuests;
+
     private static final String EMAIL_PATTERN = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$";
     private static final long PASSWORD_RESET_VERIFICATION_EXPIRY_MILLIS = 5 * 60 * 1000L;
     private static final String PASSWORD_RESET_SESSION_KEY = "verifiedPasswordReset";
@@ -44,7 +47,7 @@ public class AuthController {
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request, javax.servlet.http.HttpServletRequest httpRequest) {
         User user = request.getUsername() == null ? null : userMapper.findByLoginId(request.getUsername());
         boolean isValid = user != null && request.getPassword() != null
-                && user.getPasswordHash().equals(PasswordUtil.sha256(request.getPassword()));
+                && user.getPasswordHash() != null && user.getPasswordHash().equals(PasswordUtil.sha256(request.getPassword()));
 
         if (!isValid) {
             LoginResponse failResponse = new LoginResponse(
@@ -95,6 +98,31 @@ public class AuthController {
 
     @PostMapping("/demo")
     public ResponseEntity<LoginResponse> demoLogin(javax.servlet.http.HttpServletRequest httpRequest) {
+        if ("true".equals(System.getenv("JETTE_PORTFOLIO_DEMO"))) {
+            var session = httpRequest.getSession(false);
+            Object known = session == null ? null : session.getAttribute("portfolioGuest");
+            com.app.service.PortfolioGuestService.Guest guest;
+            if (known instanceof com.app.service.PortfolioGuestService.Guest existing) {
+                guest = existing;
+            } else {
+                guest = portfolioGuests.allocate();
+                if (guest == null) {
+                    return ResponseEntity.status(429).header("Cache-Control", "no-store")
+                            .body(new LoginResponse(null, "현재 체험 인원이 가득 찼습니다."));
+                }
+                if (session != null) session.invalidate();
+                session = httpRequest.getSession(true);
+                session.setMaxInactiveInterval(30 * 60);
+                session.setAttribute("portfolioGuest", guest);
+                session.setAttribute("userId", guest.userId());
+                session.setAttribute("username", guest.username());
+                session.setAttribute("role", "USER");
+                session.setAttribute("isAdmin", false);
+                session.setAttribute("authenticated", true);
+            }
+            return ResponseEntity.ok().header("Cache-Control", "no-store").body(
+                    new LoginResponse(guest.userId(), guest.username(), "체험 사용자", guest.email(), "USER", false, "체험 로그인 성공"));
+        }
         String targetUsername = "test12";
         User user = userMapper.findByLoginId(targetUsername);
         if (user == null) {

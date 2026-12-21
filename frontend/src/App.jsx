@@ -72,7 +72,8 @@ function App() {
 
   // 정시 복약 알람 모달 상태
   const [pendingGlobalAlertItem, setGlobalAlertItem] = useState(null);
-  const medicationAlertsEnabled = user?.pushEnabled !== false && user?.pushEnabled !== 0 && user?.pushEnabled !== '0';
+  const portfolioDemo = import.meta.env.VITE_PORTFOLIO_DEMO === 'true';
+  const medicationAlertsEnabled = !portfolioDemo && user?.pushEnabled !== false && user?.pushEnabled !== 0 && user?.pushEnabled !== '0';
   const alertUserId = user?.userId || user?.id;
   const backgroundPush = useBackgroundPush({ userId: isLoggedIn ? alertUserId : null, enabled: medicationAlertsEnabled });
   const serverPushActiveRef = useRef(false);
@@ -365,6 +366,8 @@ function App() {
       name: loginData.nickname || loginData.username,
       email: loginData.email || '',
       role: loginData.role || 'USER',
+      isDemo: portfolioDemo || loginData.isDemo === true,
+      pushEnabled: portfolioDemo ? false : loginData.pushEnabled,
       isAdmin: loginData.isAdmin === true || Number(loginData.isAdmin) === 1,
       birthdate: loginData.birthdate,
     };
@@ -415,6 +418,7 @@ function App() {
 
   return (
     <ReadingProvider user={user}>
+      {portfolioDemo && isLoggedIn && <aside className="portfolio-demo-banner" aria-label="체험판 안내">포트폴리오 체험판 · 가상 데이터만 사용하세요. 실제 약이나 개인정보는 입력하지 마세요.</aside>}
       <Routes>
         {/* 비로그인 전용 라우트 (이미 로그인된 상태면 메인으로 튕겨냄) */}
         <Route
@@ -429,7 +433,7 @@ function App() {
           path="/signup"
           element={
             <PublicOnlyRoute isLoggedIn={isLoggedIn}>
-              <SignupPage />
+              {portfolioDemo ? <Navigate to="/login" replace /> : <SignupPage />}
             </PublicOnlyRoute>
           }
         />

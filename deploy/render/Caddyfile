@@ -1,0 +1,27 @@
+{
+	auto_https off
+	admin off
+}
+:{$PORT} {
+	root * /srv/jette-yak
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+	}
+	@api path /api /api/*
+	handle @api {
+		request_body {
+			max_size 32KB
+		}
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle /assets/* {
+		file_server
+	}
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}

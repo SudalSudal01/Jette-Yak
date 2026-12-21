@@ -663,6 +663,14 @@ public class UserController {
         String name = body.get("name") != null ? body.get("name").toString().trim() : "";
         String medicationId = body.get("medicationId") != null ? body.get("medicationId").toString().trim() : null;
 
+        if ("true".equals(System.getenv("JETTE_PORTFOLIO_DEMO"))) {
+            if (medicationId == null || !medicationId.matches("DEMO[0-9]{3}")) {
+                return ResponseEntity.badRequest().body(Map.of("success", false, "message", "체험용 예시약을 선택해 주세요."));
+            }
+            name = "예시품 " + medicationId.substring(4);
+            body.remove("notes");
+        }
+
         if ("CABINET".equalsIgnoreCase(type)) {
             if (medicationId == null || medicationId.isBlank()) {
                 return ResponseEntity.badRequest().body(Map.of("success", false, "message", "의약품을 선택해주세요."));
