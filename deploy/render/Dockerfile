@@ -10,6 +10,8 @@ WORKDIR /app
 COPY backend/pom.xml ./
 COPY backend/src ./src
 RUN mvn -B -DskipTests package
+COPY deploy/render/SpringSmoke.java /tmp/SpringSmoke.java
+RUN javac -encoding UTF-8 -d /tmp/jette-smoke /tmp/SpringSmoke.java
 
 FROM caddy:2-alpine AS proxy
 
@@ -20,6 +22,7 @@ COPY --from=frontend /app/dist/ /srv/jette-yak/
 COPY --from=backend /app/target/*.war /usr/local/tomcat/webapps/ROOT.war
 COPY --from=backend /root/.m2/repository/com/oracle/database/jdbc/ojdbc10/19.21.0.0/ojdbc10-19.21.0.0.jar /opt/jette/ojdbc.jar
 COPY deploy/render/OraclePreflight.java /opt/jette/OraclePreflight.java
+COPY --from=backend /tmp/jette-smoke/ /opt/jette/smoke/
 COPY deploy/render/Caddyfile /etc/caddy/Caddyfile
 COPY deploy/render/start.sh /usr/local/bin/jette-start
 RUN sed -i 's/<Connector port="8080"/<Connector address="127.0.0.1" port="8080"/' conf/server.xml \
