@@ -1,6 +1,22 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+# Build and verify hosting while the app stays private. No DB or frontend starts.
+if [[ "${JETTE_DEMO_RELEASE:-hold}" == hold ]]; then
+  cat >/tmp/jette-hold.Caddyfile <<'CADDY'
+{
+  auto_https off
+  admin off
+}
+:{$PORT} {
+  header X-Robots-Tag "noindex, nofollow"
+  respond /healthz "ok" 200
+  respond "Portfolio demo is not open yet." 503
+}
+CADDY
+  exec caddy run --config /tmp/jette-hold.Caddyfile --adapter caddyfile
+fi
+
 # No defaults are allowed for a connection to a real database.
 : "${JDBC_URL:?demo JDBC_URL required}"
 : "${JDBC_USERNAME:?demo JDBC_USERNAME required}"
