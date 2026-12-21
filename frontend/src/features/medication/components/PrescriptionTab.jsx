@@ -15,6 +15,7 @@ export default function PrescriptionTab({
   startEditPrescription,
   handleDeleteRx,
 }) {
+  const portfolioDemo = import.meta.env.VITE_PORTFOLIO_DEMO === "true";
   const { showAlert, showLoading, hideLoading } = useDialog();
 
   const [rxFile, setRxFile] = useState(null);
@@ -45,7 +46,7 @@ export default function PrescriptionTab({
   }, []);
 
   const handleFileSelectDirect = (file) => {
-    if (!file) return;
+    if (portfolioDemo || !file) return;
     if (!file.type.startsWith('image/')) {
       showAlert('이미지 파일(JPG, PNG, WEBP 등)만 등록 가능합니다.', '파일 형식 안내');
       return;
@@ -59,6 +60,7 @@ export default function PrescriptionTab({
 
   // React Native WebView 네이티브 카메라/갤러리 촬영 수신 리스너
   useEffect(() => {
+    if (portfolioDemo) return;
     window.__onNativeImageReceived = async (dataUrl, fileName) => {
       try {
         const res = await fetch(dataUrl);
@@ -72,7 +74,7 @@ export default function PrescriptionTab({
     return () => {
       delete window.__onNativeImageReceived;
     };
-  }, []);
+  }, [portfolioDemo]);
 
   const handleRxFileSelect = (e) => {
     const file = e.target.files?.[0];
@@ -97,7 +99,7 @@ export default function PrescriptionTab({
       showAlert('로그인이 필요한 서비스입니다.');
       return;
     }
-    if (!rxFile) {
+    if (!rxFile && !portfolioDemo) {
       showAlert('처방전 또는 약봉투 사진을 선택해 주세요.');
       return;
     }
@@ -109,9 +111,9 @@ export default function PrescriptionTab({
     });
 
     try {
-      const finalFile = await getTransformedFile(rxFile, rotation, isFlipped);
       const formData = new FormData();
-      formData.append('file', finalFile);
+      if (portfolioDemo) formData.append('portfolioExample', '1');
+      else formData.append('file', await getTransformedFile(rxFile, rotation, isFlipped));
       formData.append('userId', currentUserId);
 
       const data = await uploadPrescription(formData);
@@ -122,7 +124,7 @@ export default function PrescriptionTab({
         window.dispatchEvent(new CustomEvent('jette-intake-updated', {
           detail: { userId: currentUserId }
         }));
-        showAlert('처방전 분석 및 등록이 성공적으로 완료되었습니다!\n복약 일정이 자동 생성되었습니다.', '등록 완료');
+        showAlert(portfolioDemo ? '가상 처방전 결과를 표시했어요. 사진 전송이나 실제 AI 분석은 하지 않았어요.' : '처방전 분석 및 등록이 성공적으로 완료되었습니다!\n복약 일정이 자동 생성되었습니다.', '등록 완료');
         return;
       }
       throw new Error(data.message || '처방전 처리 응답 오류');
@@ -174,6 +176,14 @@ export default function PrescriptionTab({
           </div>
 
           <form onSubmit={handleRxUploadSubmit} className="rx-upload-form">
+            {portfolioDemo ? (
+              <div className="rx-dropzone">
+                <strong className="dropzone-main-title">가상 처방전 OCR 체험</strong>
+                <span className="dropzone-sub-info">실제 파일을 올리지 않고 예시 분석 결과를 확인해 보세요.</span>
+                <button className="dropzone-browse-btn" type="submit" disabled={isAnalyzing}>예시 분석 결과 보기</button>
+              </div>
+            ) : <>
+
             {!rxPreview ? (
               <div
                 className={`rx-dropzone ${isDragging ? 'drag-over' : ''}`}
@@ -320,6 +330,7 @@ export default function PrescriptionTab({
                 </button>
               </div>
             )}
+                      </>}
           </form>
         </div>
 

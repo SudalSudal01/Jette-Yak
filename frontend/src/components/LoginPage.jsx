@@ -211,8 +211,8 @@ export default function LoginPage({ onLoginSuccess }) {
     }
   };
 
-  if (import.meta.env.VITE_PORTFOLIO_DEMO === "true") {
-    const start = async () => {
+  const portfolioDemo = import.meta.env.VITE_PORTFOLIO_DEMO === "true";
+  const startPortfolio = async () => {
       setError("");
       setIsSubmitting(true);
       try {
@@ -226,22 +226,6 @@ export default function LoginPage({ onLoginSuccess }) {
         setIsSubmitting(false);
       }
     };
-    return (
-      <div className="login-screen">
-        <main className="login-panel">
-          <p className="login-breadcrumb">포트폴리오 체험판</p>
-          <h1 className="login-headline">제때약</h1>
-          <p className="login-subtitle">가상 약으로 검색과 복약 기록을 체험해 보세요. 실제 약 정보나 복용 지침을 제공하지 않아요.</p>
-          <p className="login-subtitle">회원가입 없이 시작할 수 있어요. 실제 처방전이나 개인정보는 입력하지 마세요.</p>
-          {error && <p className="login-error" role="alert">{error}</p>}
-          <button type="button" className="login-submit" disabled={isSubmitting} onClick={start}>
-            {isSubmitting ? "체험 서버 여는 중…" : "체험 시작"}
-          </button>
-        </main>
-      </div>
-    );
-  }
-
   return (
     <div className="login-screen">
       <main className="login-panel">
@@ -285,6 +269,15 @@ export default function LoginPage({ onLoginSuccess }) {
           나에게 꼭 맞는 건강 루틴을 만들어요.
         </p>
 
+        {portfolioDemo ? (
+          <div className="login-form">
+            <p className="login-subtitle">포트폴리오 체험판입니다. 실제 약이나 개인정보를 입력하지 마세요.</p>
+            {error && <p className="login-error" role="alert">{error}</p>}
+            <button type="button" className="login-submit" disabled={isSubmitting} onClick={startPortfolio}>
+              {isSubmitting ? "체험 서버 여는 중…" : "체험 시작"} <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        ) : (
         <form className="login-form" onSubmit={handleSubmit} noValidate>
           <label className="login-field" htmlFor="username">
             아이디
@@ -356,6 +349,7 @@ export default function LoginPage({ onLoginSuccess }) {
             </button>
           </div>
         </form>
+        )}
 
         <PwaInstallButton className="login-install-button" />
 

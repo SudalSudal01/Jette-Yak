@@ -580,6 +580,8 @@ const CalendarContent = (props) => {
     }
   };
 
+  const portfolioDemo = import.meta.env.VITE_PORTFOLIO_DEMO === "true";
+
   // 신규 등록 제출
   const handleAddMedication = async (e) => {
     e.preventDefault();
@@ -1575,6 +1577,7 @@ const CalendarContent = (props) => {
 
               <div className="form-group">
                 <label>복용 기간 (반복 설정)</label>
+                {portfolioDemo && <p className="field-hint-repeat">체험판에서는 오늘의 예시약 일정을 하루만 저장할 수 있어요. 실제 알림은 보내지 않아요.</p>}
                 <div className="repeat-days-group">
                   {[
                     { label: '1일 (당일)', days: 1 },
@@ -1587,6 +1590,7 @@ const CalendarContent = (props) => {
                       key={item.days}
                       type="button"
                       className={`repeat-btn ${repeatDays === item.days ? 'active' : ''}`}
+                      disabled={portfolioDemo && item.days !== 1}
                       onClick={() => setRepeatDays(item.days)}
                     >
                       {item.label}
@@ -1653,6 +1657,7 @@ const CalendarContent = (props) => {
               <button
                 type="button"
                 className="btn-delete-choice btn-choice-all"
+                disabled={portfolioDemo}
                 onClick={() => confirmDeleteSchedule(true)}
               >
                 <span className="choice-title">이 약의 전체 스케줄 삭제</span>

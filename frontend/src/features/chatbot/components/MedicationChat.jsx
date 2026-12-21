@@ -82,6 +82,7 @@ export default function MedicationChat() {
   return <MedicationConversation key={location.search} />
 }
 function MedicationConversation() {
+  const portfolioDemo = import.meta.env.VITE_PORTFOLIO_DEMO === "true"
   const reading = useReadingProfile()
   const copy = readingCopy[reading.mode]
   const params = new URLSearchParams(useLocation().search)
@@ -440,8 +441,8 @@ function MedicationConversation() {
           {(loading || paging) && <div className="loading" role="status"><span aria-hidden="true" /><div><strong>답변을 준비하고 있어요</strong><small>대화 내용과 필요한 약 정보를 함께 확인 중입니다.</small></div></div>}
         </div>
         <form className="composer" onSubmit={event => { event.preventDefault(); sendQuestion(question) }}>
-          <label htmlFor="chat-question">질문하기</label>
-          <textarea id="chat-question" ref={inputRef} onKeyDown={submitOnEnter} value={question} onChange={event => setQuestion(event.target.value)} maxLength={1000} rows={3} disabled={loading || Boolean(paging)} required placeholder={copy.placeholder} />
+          <label htmlFor="chat-question">{portfolioDemo ? "질문하기 · 예시 질문 선택 (실제 AI 상담 아님)" : "질문하기"}</label>
+          <textarea id="chat-question" readOnly={portfolioDemo} ref={inputRef} onKeyDown={submitOnEnter} value={question} onChange={event => setQuestion(event.target.value)} maxLength={1000} rows={3} disabled={loading || Boolean(paging)} required placeholder={portfolioDemo ? "위 예시 질문 중 하나를 눌러 보세요" : copy.placeholder} />
           {error && <p className="error-message" role="alert">{error}</p>}
           <div className="composer-footer"><small>Enter로 보내기 · Shift+Enter로 줄바꿈<br />{question.length} / 1000자</small><button type="submit" disabled={loading || Boolean(paging) || !question.trim()}>{loading ? '답변 작성 중…' : '질문 보내기'} ↗</button></div>
         </form>

@@ -67,7 +67,7 @@ export default function MainSearchBar() {
         <input
           type="text"
           className="main-search-input"
-          placeholder="약 이름을 검색해 보세요"
+          placeholder={import.meta.env.VITE_PORTFOLIO_DEMO === "true" ? "예시약을 검색해 보세요" : "약 이름을 검색해 보세요"}
           value={searchQuery}
           onChange={handleQueryChange}
           onFocus={() => searchQuery.trim() && setShowSearchResults(true)}
@@ -100,7 +100,7 @@ export default function MainSearchBar() {
                   className="result-row-card"
                   onClick={() => {
                     setShowSearchResults(false);
-                    navigate('/chat');
+                    navigate(import.meta.env.VITE_PORTFOLIO_DEMO === 'true' ? '/chat?medicationId=' + encodeURIComponent(item.itemSeq) : '/chat');
                   }}
                 >
                   <div>

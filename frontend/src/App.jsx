@@ -98,7 +98,7 @@ function App() {
 
   // 세션 userId 자동 복구
   useEffect(() => {
-    if (user?.username && (!user?.userId || !user?.role || user?.pushEnabled === undefined || user?.isAdmin === undefined || user?.birthdate === undefined)) {
+    if (!portfolioDemo && user?.username && (!user?.userId || !user?.role || user?.pushEnabled === undefined || user?.isAdmin === undefined || user?.birthdate === undefined)) {
       const targetUser = user.username === 'demo' ? 'test12' : user.username;
       fetch(`/api/users/profile?username=${encodeURIComponent(targetUser)}`)
         .then((res) => (res.ok ? res.json() : null))
@@ -124,7 +124,7 @@ function App() {
         })
         .catch(() => {});
     }
-  }, [user?.username, user?.userId, user?.role, user?.isAdmin, user?.pushEnabled, user?.birthdate]);
+  }, [portfolioDemo, user?.username, user?.userId, user?.role, user?.isAdmin, user?.pushEnabled, user?.birthdate]);
 
   // 백엔드 세션 만료(401) 감지 시 유령 로그인 상태 자동 초기화
   useEffect(() => {
@@ -369,7 +369,7 @@ function App() {
       isDemo: portfolioDemo || loginData.isDemo === true,
       pushEnabled: portfolioDemo ? false : loginData.pushEnabled,
       isAdmin: loginData.isAdmin === true || Number(loginData.isAdmin) === 1,
-      birthdate: loginData.birthdate,
+      birthdate: portfolioDemo ? null : loginData.birthdate,
     };
     setIsLoggedIn(true);
     setUser(loggedInUser);
@@ -385,7 +385,7 @@ function App() {
     showLoading({ title: '로그아웃 중…', description: '이 기기의 알림 연결을 정리하고 있어요.' });
     try {
       // 로그아웃 전에 현재 기기의 수신 주소 해제. 다른 기기의 구독은 유지
-      await backgroundPush.prepareLogout();
+      if (!portfolioDemo) await backgroundPush.prepareLogout();
       const response = await fetch('/api/auth/logout', { method: 'POST' });
       if (!response.ok) throw new Error();
     } catch {
@@ -418,7 +418,7 @@ function App() {
 
   return (
     <ReadingProvider user={user}>
-      {portfolioDemo && isLoggedIn && <aside className="portfolio-demo-banner" aria-label="체험판 안내">포트폴리오 체험판 · 가상 데이터만 사용하세요. 실제 약이나 개인정보는 입력하지 마세요.</aside>}
+      {portfolioDemo && isLoggedIn && <aside className="portfolio-demo-banner" aria-label="체험판 안내">포트폴리오 체험판 · “예시약”을 검색해 보세요. 실제 개인정보·처방전은 입력하지 마세요.</aside>}
       <Routes>
         {/* 비로그인 전용 라우트 (이미 로그인된 상태면 메인으로 튕겨냄) */}
         <Route

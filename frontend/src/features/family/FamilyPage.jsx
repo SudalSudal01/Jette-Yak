@@ -932,7 +932,7 @@ function FamilyContent(props) {
               className="family-name-badge"
               onClick={() => {
                 setEditFamilyName(familyName);
-                setIsRenameModalOpen(true);
+                if (import.meta.env.VITE_PORTFOLIO_DEMO !== "true") setIsRenameModalOpen(true);
               }}
               title="가족 이름 변경"
             >
@@ -1047,6 +1047,7 @@ function FamilyContent(props) {
                 <button
                   type="button"
                   className="family-btn-outline"
+                  disabled={import.meta.env.VITE_PORTFOLIO_DEMO === "true"}
                   onClick={() => setIsAddFamilyModalOpen(true)}
                 >
                   가족등록

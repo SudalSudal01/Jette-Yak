@@ -138,7 +138,7 @@ export default function CabinetTab({
             <input
               type="text"
               className="cabinet-search-input"
-              placeholder={isMobile ? '상비약 검색 (예: 타이레놀)' : '상비약 검색 (예: 타이레놀, 훼스탈, 베아제)'}
+              placeholder={import.meta.env.VITE_PORTFOLIO_DEMO === 'true' ? '예시약 검색' : isMobile ? '상비약 검색 (예: 타이레놀)' : '상비약 검색 (예: 타이레놀, 훼스탈, 베아제)'}
               value={medSearchText}
               disabled={isRegistering}
               onChange={handleMedSearchChange}
@@ -157,7 +157,7 @@ export default function CabinetTab({
               {searchResults.length > 0 ? (
                 <div className="dropdown-section">
                   <div className="dropdown-header">
-                    식약처 의약품 DB 검색 결과 ({searchResults.length}건) · 클릭 또는 Enter로 바로 등록
+                    {import.meta.env.VITE_PORTFOLIO_DEMO === "true" ? "예시약 검색 결과" : "식약처 의약품 DB 검색 결과"} ({searchResults.length}건) · 클릭 또는 Enter로 바로 등록
                   </div>
                   <div className="dropdown-med-list">
                     {searchResults.map((item, idx) => (
@@ -203,7 +203,7 @@ export default function CabinetTab({
         {/* 검색 추천 태그 */}
         <div className="popular-tags">
           <span className="tags-label">자주 찾는 상비약:</span>
-          {['타이레놀', '판피린', '훼스탈', '이지엔6', '후시딘', '까스활명수'].map((tag) => (
+          {(import.meta.env.VITE_PORTFOLIO_DEMO === 'true' ? ['예시약', '예시약 파랑', '예시약 노랑'] : ['타이레놀', '판피린', '훼스탈', '이지엔6', '후시딘', '까스활명수']).map((tag) => (
             <button
               key={tag}
               type="button"

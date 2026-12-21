@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
-import PortfolioDemo from './features/portfolio/PortfolioDemo.jsx'
+import { createPortfolioTransport } from './features/portfolio/demoTransport.js'
 import { BrowserRouter } from 'react-router-dom'
 import { DialogProvider } from './contexts/DialogProvider'
 import PwaControls from './features/pwa/PwaControls.jsx'
@@ -13,7 +13,8 @@ const portfolioDemo = import.meta.env.VITE_PORTFOLIO_DEMO === 'true';
 if (!portfolioDemo) initializePwa()
 
 // 전역 401(인증 만료/미로그인) 감지 및 로그인 페이지 자동 안내 인터셉터
-const originalFetch = window.fetch;
+const nativeFetch = window.fetch.bind(window);
+const originalFetch = portfolioDemo ? createPortfolioTransport(nativeFetch) : nativeFetch;
 window.fetch = async (...args) => {
   const response = await originalFetch(...args);
 
@@ -39,7 +40,8 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <DialogProvider>
-        {portfolioDemo ? <PortfolioDemo /> : <><App /><PwaControls /></>}
+        <App />
+        {!portfolioDemo && <PwaControls />}
       </DialogProvider>
     </BrowserRouter>
   </StrictMode>,

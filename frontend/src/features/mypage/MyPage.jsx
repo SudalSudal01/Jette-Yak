@@ -127,7 +127,9 @@ function MyPageContent({ user, onUserUpdated, onLogout, backgroundPush }) {
     return true;
   };
 
+  const portfolioDemo = import.meta.env.VITE_PORTFOLIO_DEMO === "true";
   const openNicknameModal = () => {
+    if (portfolioDemo) return;
     setNicknameDraft(nickname);
     setProfileMessage('');
     setIsNicknameModalOpen(true);
@@ -183,7 +185,7 @@ function MyPageContent({ user, onUserUpdated, onLogout, backgroundPush }) {
     setNewPw('');
     setConfirmPw('');
     setPwMessage('');
-    setIsPasswordModalOpen(true);
+    if (!portfolioDemo) setIsPasswordModalOpen(true);
   };
 
   const closePasswordModal = () => {
@@ -401,7 +403,7 @@ function MyPageContent({ user, onUserUpdated, onLogout, backgroundPush }) {
       {/* 1. 상단 프로필 영역 */}
       <section className="mypage-profile-card">
         <div className="profile-photo-unit" onClick={(e) => {
-          if (e.target.closest('button')) fileInputRef.current?.click();
+          if (!portfolioDemo && e.target.closest('button')) fileInputRef.current?.click();
         }}>
           <div
             className="profile-photo-circle has-image"
@@ -416,8 +418,8 @@ function MyPageContent({ user, onUserUpdated, onLogout, backgroundPush }) {
               />
             )}
           </div>
-          <input ref={fileInputRef} className="profile-photo-input" type="file" accept="image/jpeg,image/png,image/gif,image/webp" onChange={handleProfilePhotoChange} />
-          <button type="button" className="photo-change-btn">사진 변경</button>
+          <input ref={fileInputRef} className="profile-photo-input" disabled={portfolioDemo} type="file" accept="image/jpeg,image/png,image/gif,image/webp" onChange={handleProfilePhotoChange} />
+          <button type="button" className="photo-change-btn" disabled={portfolioDemo}>사진 변경</button>
         </div>
 
         <div className="profile-main-meta">
@@ -428,7 +430,7 @@ function MyPageContent({ user, onUserUpdated, onLogout, backgroundPush }) {
               type="button"
               className="nickname-edit-icon"
               onClick={openNicknameModal}
-              title="닉네임 수정"
+              title="닉네임 수정" disabled={portfolioDemo}
             >
               ✎
             </button>
@@ -460,21 +462,21 @@ function MyPageContent({ user, onUserUpdated, onLogout, backgroundPush }) {
             <form onSubmit={handlePwChange} className="password-form" hidden>
               <input
                 type="password"
-                placeholder="현재 비밀번호"
+                placeholder="현재 비밀번호" disabled={portfolioDemo}
                 className="styled-input"
                 value={currentPw}
                 onChange={(e) => setCurrentPw(e.target.value)}
               />
               <input
                 type="password"
-                placeholder="새 비밀번호 (8자 이상)"
+                placeholder="새 비밀번호 (8자 이상)" disabled={portfolioDemo}
                 className="styled-input"
                 value={newPw}
                 onChange={(e) => setNewPw(e.target.value)}
               />
               <input
                 type="password"
-                placeholder="새 비밀번호 확인"
+                placeholder="새 비밀번호 확인" disabled={portfolioDemo}
                 className="styled-input"
                 value={confirmPw}
                 onChange={(e) => setConfirmPw(e.target.value)}
@@ -486,11 +488,11 @@ function MyPageContent({ user, onUserUpdated, onLogout, backgroundPush }) {
                 </div>
               )}
 
-              <button type="submit" className="action-outline-btn" disabled={isChangingPw}>
+              <button type="submit" className="action-outline-btn" disabled={portfolioDemo || isChangingPw}>
                 {isChangingPw ? '변경 중...' : '비밀번호 변경'}
               </button>
             </form>
-            <button type="button" className="action-outline-btn password-modal-open-btn" onClick={openPasswordModal}>
+            <button type="button" className="action-outline-btn password-modal-open-btn" onClick={openPasswordModal} disabled={portfolioDemo}>
               비밀번호 변경
             </button>
           </section>
@@ -553,7 +555,7 @@ function MyPageContent({ user, onUserUpdated, onLogout, backgroundPush }) {
                   type="checkbox"
                   checked={pushEnabled}
                   onChange={handleTogglePush}
-                  disabled={isSavingSettings || Boolean(backgroundPush?.busy)}
+                  disabled={portfolioDemo || isSavingSettings || Boolean(backgroundPush?.busy)}
                 />
                 <span className="toggle-slider" />
               </label>
@@ -567,14 +569,14 @@ function MyPageContent({ user, onUserUpdated, onLogout, backgroundPush }) {
               </div>
             )}
 
-            <PushSettings push={backgroundPush} accountEnabled={pushEnabled} accountSaving={isSavingSettings} />
+            {portfolioDemo ? <p>체험판에서는 상단 알림함만 볼 수 있어요. 브라우저 알림은 보내지 않아요.</p> : <PushSettings push={backgroundPush} accountEnabled={pushEnabled} accountSaving={isSavingSettings} />}
 
             <div className="withdraw-row">
               <button
                 type="button"
                 className="withdraw-btn"
                 onClick={() => setIsWithdrawModalOpen(true)}
-                disabled={isWithdrawing}
+                disabled={portfolioDemo || isWithdrawing}
               >
                 {isWithdrawing ? '탈퇴 처리 중...' : '회원 탈퇴'}
               </button>
@@ -609,7 +611,7 @@ function MyPageContent({ user, onUserUpdated, onLogout, backgroundPush }) {
           <section className="mypage-account-modal" role="dialog" aria-modal="true" aria-labelledby="password-modal-title" onMouseDown={(e) => e.stopPropagation()}>
             <div className="account-modal-header">
               <div><span className="meta-kicker">PASSWORD</span><h2 id="password-modal-title">비밀번호 변경</h2></div>
-              <button type="button" className="account-modal-close" aria-label="닫기" onClick={closePasswordModal} disabled={isChangingPw}>×</button>
+              <button type="button" className="account-modal-close" aria-label="닫기" onClick={closePasswordModal} disabled={portfolioDemo || isChangingPw}>×</button>
             </div>
             <form onSubmit={handlePwChange} className="password-modal-form">
               <label htmlFor="current-password">현재 비밀번호</label>
@@ -620,8 +622,8 @@ function MyPageContent({ user, onUserUpdated, onLogout, backgroundPush }) {
               <input id="confirm-password" type="password" className="styled-input" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} autoComplete="new-password" />
               {pwMessage && <div className="form-feedback error">{pwMessage}</div>}
               <div className="account-modal-actions">
-                <button type="button" className="account-modal-cancel" onClick={closePasswordModal} disabled={isChangingPw}>취소</button>
-                <button type="submit" className="action-solid-btn" disabled={isChangingPw}>{isChangingPw ? '변경 중...' : '저장'}</button>
+                <button type="button" className="account-modal-cancel" onClick={closePasswordModal} disabled={portfolioDemo || isChangingPw}>취소</button>
+                <button type="submit" className="action-solid-btn" disabled={portfolioDemo || isChangingPw}>{isChangingPw ? '변경 중...' : '저장'}</button>
               </div>
             </form>
           </section>
@@ -635,8 +637,8 @@ function MyPageContent({ user, onUserUpdated, onLogout, backgroundPush }) {
             <h2 id="withdraw-dialog-title">회원 탈퇴를 진행할까요?</h2>
             <p>탈퇴하면 복약 일정, 처방전, 영양제 목록, 커뮤니티 작성글과 댓글, 가족 연동을 포함한 모든 데이터가 영구 삭제됩니다. 삭제된 데이터는 복구할 수 없습니다.</p>
             <div className="withdraw-modal-actions">
-              <button type="button" className="withdraw-modal-cancel" onClick={() => setIsWithdrawModalOpen(false)} disabled={isWithdrawing}>취소</button>
-              <button type="button" className="withdraw-modal-confirm" onClick={handleWithdraw} disabled={isWithdrawing}>{isWithdrawing ? '탈퇴 처리 중...' : '탈퇴하기'}</button>
+              <button type="button" className="withdraw-modal-cancel" onClick={() => setIsWithdrawModalOpen(false)} disabled={portfolioDemo || isWithdrawing}>취소</button>
+              <button type="button" className="withdraw-modal-confirm" onClick={handleWithdraw} disabled={portfolioDemo || isWithdrawing}>{isWithdrawing ? '탈퇴 처리 중...' : '탈퇴하기'}</button>
             </div>
           </section>
         </div>

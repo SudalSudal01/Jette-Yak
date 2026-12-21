@@ -87,7 +87,7 @@ export default function SupplementTab({
               <input
                 type="text"
                 className="cabinet-search-input"
-                placeholder={isMobile ? '영양제 입력 (예: 비타민C)' : '영양제 또는 건강기능식품 입력 (예: 비타민C, 오메가3...)'}
+                placeholder={import.meta.env.VITE_PORTFOLIO_DEMO === 'true' ? '예시 영양제' : isMobile ? '영양제 입력 (예: 비타민C)' : '영양제 또는 건강기능식품 입력 (예: 비타민C, 오메가3...)'}
                 value={customSupplementName}
                 disabled={isRegistering}
                 onChange={(e) => setCustomSupplementName(e.target.value)}

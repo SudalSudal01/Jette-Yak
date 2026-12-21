@@ -14,8 +14,7 @@ const portfolioDemo = process.env.VITE_PORTFOLIO_DEMO === 'true';
 const demoHtml = {
   name: 'portfolio-demo-html',
   transformIndexHtml(html) {
-    return html.replace(/<link rel="stylesheet" href="https:\/\/cdnjs[^"]+" \/>\n?/, '')
-      .replace(/<link rel="manifest"[^>]+>\n?/, '');
+    return html.replace(/<link rel="manifest"[^>]+>\n?/, '');
   },
 };
 

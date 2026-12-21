@@ -20,13 +20,17 @@ public final class PortfolioFixtures {
     public static boolean allowedMedication(String id) { return id != null && NAMES.containsKey(id); }
     public static String today() { return LocalDate.now(SEOUL).toString(); }
 
+    public static boolean validTime(String value) {
+        return value != null && value.matches("([01][0-9]|2[0-3]):[0-5][0-9]");
+    }
+
     public static boolean configureSchedule(ScheduleAddDTO dto) {
         if (!"regular".equals(dto.getType()) || !allowedMedication(dto.getMedicationId())
                 || !today().equals(dto.getScheduledDate())
                 || dto.getScheduleId() != null || dto.getPrescriptionId() != null
                 || dto.getRoutineId() != null || dto.getCabinetId() != null) return false;
         dto.setName(NAMES.get(dto.getMedicationId()));
-        dto.setScheduledTime(TIMES.get(dto.getMedicationId()));
+        if (!validTime(dto.getScheduledTime())) dto.setScheduledTime(TIMES.get(dto.getMedicationId()));
         dto.setWeekdayTime(null);
         dto.setWeekendTime(null);
         dto.setRepeatDays(1);
