@@ -9,7 +9,10 @@ FROM maven:3.9-eclipse-temurin-21 AS backend
 WORKDIR /app
 COPY backend/pom.xml ./
 COPY backend/src ./src
-RUN mvn -B -DskipTests package
+RUN mvn -B -DskipTests package \
+    && mkdir /tmp/jette-war \
+    && cd /tmp/jette-war \
+    && set -- /app/target/*.war && test "$#" -eq 1 && test -f "$1" && jar -xf "$1"
 COPY deploy/render/SpringSmoke.java deploy/render/OraclePreflight.java /tmp/
 RUN javac -encoding UTF-8 -d /tmp/jette-smoke /tmp/SpringSmoke.java /tmp/OraclePreflight.java
 
@@ -19,7 +22,7 @@ FROM tomcat:9.0-jdk21-temurin
 WORKDIR /usr/local/tomcat
 COPY --from=proxy /usr/bin/caddy /usr/local/bin/caddy
 COPY --from=frontend /app/dist/ /srv/jette-yak/
-COPY --from=backend /app/target/*.war /usr/local/tomcat/webapps/ROOT.war
+COPY --from=backend /tmp/jette-war/ /usr/local/tomcat/webapps/ROOT/
 COPY --from=backend /root/.m2/repository/com/oracle/database/jdbc/ojdbc10/19.21.0.0/ojdbc10-19.21.0.0.jar /opt/jette/ojdbc.jar
 COPY --from=backend /tmp/jette-smoke/ /opt/jette/smoke/
 COPY deploy/render/Caddyfile /etc/caddy/Caddyfile

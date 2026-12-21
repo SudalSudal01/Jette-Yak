@@ -27,7 +27,7 @@ public final class SpringSmoke {
 
     private static HttpResponse<String> call(HttpClient client, String path, String json, String origin)
             throws IOException, InterruptedException {
-        var request = HttpRequest.newBuilder(URI.create(LOCAL + path)).timeout(Duration.ofSeconds(12));
+        var request = HttpRequest.newBuilder(URI.create(LOCAL + path)).timeout(Duration.ofSeconds(25));
         if (origin != null) request.header("Origin", origin);
         if (json == null) request.GET();
         else if (json.isEmpty()) request.POST(HttpRequest.BodyPublishers.noBody());
@@ -48,11 +48,12 @@ public final class SpringSmoke {
     }
 
     public static void main(String[] args) {
+        System.out.println("JETTE_SPRING_SMOKE_STARTED");
         try {
             var a = session();
             var b = session();
             boolean ready = false;
-            for (int attempt = 0; attempt < 45; ++attempt) {
+            for (int attempt = 0; attempt < 165; ++attempt) {
                 try {
                     var response = call(a, CABINET, null, null);
                     if (response.statusCode() == 401) {

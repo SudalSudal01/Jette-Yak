@@ -49,7 +49,7 @@ fi
 
 export JDBC_DRIVER=oracle.jdbc.OracleDriver
 export JETTE_PORTFOLIO_DEMO=true
-export CATALINA_OPTS="${CATALINA_OPTS:-} -Xms64m -Xmx192m -XX:MaxMetaspaceSize=120m -XX:ReservedCodeCacheSize=48m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC -Xss512k"
+export CATALINA_OPTS="${CATALINA_OPTS:-} -Xms64m -Xmx192m -XX:MaxMetaspaceSize=120m -XX:ReservedCodeCacheSize=48m -XX:ActiveProcessorCount=1 -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Xss512k"
 if [[ "$release" == verify ]]; then
   export JETTE_DEMO_ORIGIN=https://jette-yak-portfolio-demo.onrender.com
 fi
@@ -66,9 +66,12 @@ trap 'kill "$backend_pid" "$proxy_pid" 2>/dev/null || true; wait || true' EXIT
 trap 'exit 143' TERM
 trap 'exit 130' INT
 if [[ "$release" == verify ]]; then
-  if ! timeout 125s java -Xms12m -Xmx32m -XX:+UseSerialGC -XX:ActiveProcessorCount=1 \
+  if timeout 270s java -Xms12m -Xmx40m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:ActiveProcessorCount=1 \
       -cp /opt/jette/smoke SpringSmoke; then
-    echo 'Spring smoke did not pass; keeping the demo closed.' >&2
+    :
+  else
+    status=$?
+    echo "JETTE_SPRING_SMOKE_EXIT status=$status; keeping the demo closed." >&2
   fi
 fi
 wait -n "$backend_pid" "$proxy_pid"
