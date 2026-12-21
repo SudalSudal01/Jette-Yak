@@ -3,6 +3,11 @@ set -Eeuo pipefail
 
 # Build and verify hosting while the app stays private. No DB or frontend starts.
 if [[ "${JETTE_DEMO_RELEASE:-hold}" == hold ]]; then
+  if [[ -n "${JDBC_PASSWORD:-}" ]]; then
+    if ! timeout 25s java -cp /opt/jette/ojdbc.jar /opt/jette/OraclePreflight.java; then
+      echo 'Oracle preflight did not pass; keeping the demo closed.' >&2
+    fi
+  fi
   cat >/tmp/jette-hold.Caddyfile <<'CADDY'
 {
   auto_https off
